@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="stats-grid">
+  <div class="stat-card"><div class="label">Model Test Accuracy</div><div class="value">{{ (metrics.accuracy * 100)|round(1) }}%</div><div class="sub">ROC-AUC: {{ metrics.roc_auc }}</div></div>
+  <div class="stat-card"><div class="label">Evaluated Applications</div><div class="value" id="hTotal">0</div><div class="sub" id="hSplit">0 Approved &middot; 0 Declined</div></div>
+  <div class="stat-card"><div class="label">Mean Approval Prob</div><div class="value" id="hAvgProb">0%</div><div class="sub">5-Fold CV: {{ (metrics.cv_5fold_mean_accuracy * 100)|round(1) }}%</div></div>
+  <div class="stat-card"><div class="label">Training Dataset</div><div class="value">{{ metrics.dataset_rows }}</div><div class="sub">Historical approval rate {{ metrics.approval_rate_pct }}%</div></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2>Top Logistic Regression Drivers</h2>
+      <a href="/model-insights" class="btn btn-secondary btn-sm">Full Diagnostics</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>Coefficient</th><th>Impact</th></tr></thead>
+        <tbody>
+          {% for item in metrics.top_feature_weights[:6] %}
+          <tr>
+            <td><strong>{{ item.feature }}</strong></td>
+            <td>{{ item.coefficient }}</td>
+            <td><span class="pill {% if item.coefficient >= 0 %}pill-ok{% else %}pill-no{% endif %}">{% if item.coefficient >= 0 %}Positive{% else %}Negative{% endif %}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent Underwriting Decisions</h2>
+      <a href="/history" class="btn btn-secondary btn-sm">View Audit Log</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Applicant</th><th>Loan ($K)</th><th>Prob</th><th>Decision</th></tr></thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (async function loadDash() {
+    const res = await fetch("/api/history");
+    const data = await res.json();
+    document.getElementById("hTotal").textContent = data.summary.total;
+    document.getElementById("hSplit").textContent = `${data.summary.approved} Approved · ${data.summary.rejected} Declined`;
+    document.getElementById("hAvgProb").textContent = `${data.summary.avg_probability}%`;
+
+    document.getElementById("recentBody").innerHTML = data.records.slice(0, 6).map(r => `
+      <tr>
+        <td><strong>${r.applicant_name}</strong><div style="font-size:0.75rem;color:var(--muted);">${r.property_area} &middot; ${r.created_at}</div></td>
+        <td>$${r.loan_amount}K</td>
+        <td>${r.probability}%</td>
+        <td><span class="pill ${r.approved ? 'pill-ok' : 'pill-no'}">${r.status_label}</span></td>
+      </tr>
+    `).join("");
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>Underwriting Audit Log</h2>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <input type="text" id="qInput" placeholder="Search applicant or area..." style="width:220px;" />
+      <select id="statusFilter" style="width:160px;">
+        <option value="">All Decisions</option>
+        <option value="approved">Approved Only</option>
+        <option value="rejected">Rejected Only</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Applicant</th><th>Area</th><th>Income</th><th>Loan ($K)</th><th>Credit</th><th>EMI</th><th>Probability</th><th>Decision</th><th>Timestamp</th><th>Action</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadHistory() {
+    const q = encodeURIComponent(document.getElementById("qInput").value.trim());
+    const status = encodeURIComponent(document.getElementById("statusFilter").value);
+    const res = await fetch(`/api/history?q=${q}&status=${status}`);
+    const data = await res.json();
+    document.getElementById("historyBody").innerHTML = data.records.map(r => `
+      <tr>
+        <td><strong>${r.applicant_name}</strong></td>
+        <td>${r.property_area}</td>
+        <td>$${r.applicant_income}</td>
+        <td>$${r.loan_amount}K</td>
+        <td>${r.credit_history}</td>
+        <td>$${r.estimated_emi}</td>
+        <td>${r.probability}%</td>
+        <td><span class="pill ${r.approved ? 'pill-ok' : 'pill-no'}">${r.status_label}</span></td>
+        <td style="color:var(--muted); font-size:0.8rem;">${r.created_at}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="delRec(${r.id})">Delete</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="10" style="color:var(--muted);">No matching applications.</td></tr>`;
+  }
+
+  window.delRec = async (id) => {
+    await fetch(`/api/history/${id}`, { method: "DELETE" });
+    showToast("Record removed from log");
+    loadHistory();
+  };
+
+  document.getElementById("qInput").oninput = loadHistory;
+  document.getElementById("statusFilter").onchange = loadHistory;
+  loadHistory();
+</script>
+{% endblock %}

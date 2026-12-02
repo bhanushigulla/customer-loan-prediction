@@ -1,0 +1,93 @@
+{
+  "model_type": "Logistic Regression (Scikit-Learn Pipeline)",
+  "dataset_rows": 650,
+  "train_rows": 520,
+  "test_rows": 130,
+  "approval_rate_pct": 66.62,
+  "accuracy": 0.8308,
+  "precision": 0.8037,
+  "recall": 0.9885,
+  "f1_score": 0.8866,
+  "roc_auc": 0.8476,
+  "cv_5fold_mean_accuracy": 0.8015,
+  "cv_5fold_std": 0.0305,
+  "confusion_matrix": [
+    [
+      22,
+      21
+    ],
+    [
+      1,
+      86
+    ]
+  ],
+  "classification_report": {
+    "Rejected": {
+      "precision": 0.9565217391304348,
+      "recall": 0.5116279069767442,
+      "f1-score": 0.6666666666666666,
+      "support": 43.0
+    },
+    "Approved": {
+      "precision": 0.8037383177570093,
+      "recall": 0.9885057471264368,
+      "f1-score": 0.8865979381443299,
+      "support": 87.0
+    },
+    "accuracy": 0.8307692307692308,
+    "macro avg": {
+      "precision": 0.8801300284437221,
+      "recall": 0.7500668270515904,
+      "f1-score": 0.7766323024054982,
+      "support": 130.0
+    },
+    "weighted avg": {
+      "precision": 0.8542743725189885,
+      "recall": 0.8307692307692308,
+      "f1-score": 0.8138514406555645,
+      "support": 130.0
+    }
+  },
+  "top_feature_weights": [
+    {
+      "feature": "Credit_History",
+      "coefficient": 1.4766
+    },
+    {
+      "feature": "LogLoanAmount",
+      "coefficient": -0.5123
+    },
+    {
+      "feature": "Education_Graduate",
+      "coefficient": 0.48
+    },
+    {
+      "feature": "Education_Not Graduate",
+      "coefficient": -0.4779
+    },
+    {
+      "feature": "Dependents_2",
+      "coefficient": 0.405
+    },
+    {
+      "feature": "LogTotalIncome",
+      "coefficient": 0.3848
+    },
+    {
+      "feature": "Dependents_0",
+      "coefficient": -0.3754
+    },
+    {
+      "feature": "LoanAmount",
+      "coefficient": -0.3303
+    },
+    {
+      "feature": "Married_Yes",
+      "coefficient": 0.3293
+    },
+    {
+      "feature": "Married_No",
+      "coefficient": -0.3272
+    }
+  ]
+}

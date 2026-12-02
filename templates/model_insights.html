@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="stats-grid">
+  <div class="stat-card"><div class="label">Accuracy</div><div class="value">{{ (metrics.accuracy * 100)|round(2) }}%</div></div>
+  <div class="stat-card"><div class="label">Precision</div><div class="value">{{ (metrics.precision * 100)|round(2) }}%</div></div>
+  <div class="stat-card"><div class="label">Recall</div><div class="value">{{ (metrics.recall * 100)|round(2) }}%</div></div>
+  <div class="stat-card"><div class="label">F1 Score</div><div class="value">{{ (metrics.f1_score * 100)|round(2) }}%</div></div>
+  <div class="stat-card"><div class="label">ROC-AUC</div><div class="value">{{ metrics.roc_auc }}</div></div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Diagnostic Charts (Confusion Matrix, ROC Curve, Feature Weights)</h2>
+    <button class="btn btn-secondary btn-sm" id="retrainBtn">Retrain Pipeline</button>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-box"><img src="/static/charts/confusion_matrix.png" alt="Confusion Matrix" /></div>
+    <div class="chart-box"><img src="/static/charts/roc_curve.png" alt="ROC Curve" /></div>
+    <div class="chart-box"><img src="/static/charts/feature_importance.png" alt="Feature Importance" /></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Top Logistic Regression Coefficients</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Log-Odds Weight</th><th>Direction</th></tr></thead>
+      <tbody>
+        {% for item in metrics.top_feature_weights %}
+        <tr>
+          <td><strong>{{ item.feature }}</strong></td>
+          <td>{{ item.coefficient }}</td>
+          <td><span class="pill {% if item.coefficient >= 0 %}pill-ok{% else %}pill-no{% endif %}">{% if item.coefficient >= 0 %}Increases Approval Odds{% else %}Increases Risk{% endif %}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("retrainBtn").onclick = async () => {
+    const res = await fetch("/api/retrain", { method: "POST" });
+    if (res.ok) {
+      showToast("Model pipeline retrained");
+      setTimeout(() => location.reload(), 600);
+    }
+  };
+</script>
+{% endblock %}
